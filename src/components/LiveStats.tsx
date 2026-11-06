@@ -29,7 +29,7 @@ export default function LiveStats({
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-zinc-900 text-white p-3">
           <div className="text-[10px] uppercase tracking-wide opacity-60">
-            Max Keys Registered
+            Keys Held At Once
           </div>
           <div className="mono text-[28px] font-medium leading-none mt-1">
             {maxHeld}
@@ -40,7 +40,7 @@ export default function LiveStats({
         </div>
         <div className="rounded-xl bg-zinc-50 border border-zinc-200 p-3">
           <div className="text-[10px] uppercase tracking-wide text-zinc-500">
-            Chatter Suspects
+            Double-typing Keys
           </div>
           <div className="mono text-[28px] font-medium leading-none mt-1">
             {chatterCount}

@@ -1,6 +1,8 @@
-import type { RefObject } from "react";
+import type { CSSProperties, RefObject } from "react";
 import type { KeyboardLayout, KeyState, KeyStats } from "@/types/keyboard";
-import Keycap from "@/components/Keycap";
+import Keycap, { KEY_GAP } from "@/components/Keycap";
+
+const KEY_COLS = 18;
 
 interface KeyboardBoardProps {
   boardRef: RefObject<HTMLDivElement | null>;
@@ -36,7 +38,7 @@ export default function KeyboardBoard({
             <span className="h-2.5 w-2.5 rounded-full bg-zinc-200" />
           </div>
           <span className="ml-3 mono text-[11px] tracking-wide text-zinc-400 uppercase">
-            ANSI 75% • {running ? "Listening (event.code)" : "Idle"}
+            Keyboard • {running ? "Listening" : "Stopped"}
           </span>
         </div>
         <div className="flex items-center gap-2 mono text-[10px] text-zinc-400">
@@ -46,8 +48,15 @@ export default function KeyboardBoard({
         </div>
       </div>
 
-      <div className="p-3 md:p-5 overflow-x-auto overflow-y-hidden [scrollbar-width:thin]">
-        <div className="min-w-[860px] flex flex-col gap-[6px]">
+      <div className="p-3 md:p-5 overflow-x-auto overflow-y-hidden [scrollbar-width:thin] [container-type:inline-size]">
+        <div
+          className="flex flex-col gap-[6px]"
+          style={
+            {
+              "--u": `clamp(30px, calc((100cqw - ${(KEY_COLS - 1) * KEY_GAP}px) / ${KEY_COLS}), 56px)`,
+            } as CSSProperties
+          }
+        >
           {layout.map((row, rowIndex) => (
             <div key={rowIndex} className="flex gap-[6px]">
               {row.map((def) => (
@@ -67,25 +76,22 @@ export default function KeyboardBoard({
       <div className="px-5 py-3 bg-zinc-50 border-t border-zinc-200 flex flex-wrap gap-4 text-[11px]">
         <span className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-[4px] bg-zinc-100 border border-zinc-200" />{" "}
-          Untested
+          Not tested
         </span>
         <span className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-[4px] bg-white border border-zinc-900/15 flex items-center justify-center text-[8px]">
             ✓
           </span>{" "}
-          Tested
+          Works
         </span>
         <span className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-[4px] bg-zinc-900" /> Pressed
+          <span className="h-3 w-3 rounded-[4px] bg-zinc-900" /> Pressing
         </span>
         <span className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-[4px] bg-amber-50 border border-amber-300 flex items-center justify-center text-[8px] text-amber-700">
             !
           </span>{" "}
-          Chatter suspect
-        </span>
-        <span className="ml-auto mono text-zinc-400">
-          Uses event.code (physical position) • ignores event.repeat
+          Check this key
         </span>
       </div>
     </div>

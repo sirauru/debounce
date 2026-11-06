@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { ANSI_75, getLayoutCodes } from "@/data/layouts/ansi75";
 import type {
   DoubleTapStats,
@@ -16,6 +23,7 @@ export const BOUNCE_FLOOR = 50;
 export const MAX_INTENTIONAL_GAP = 2000;
 export const CALIBRATION_TAPS = 3;
 export const LOG_LIMIT = 80;
+export const DOUBLE_TAP_TARGET = 10;
 
 const RECENT_GAPS_LIMIT = 10;
 const KEY_GAPS_LIMIT = 20;
@@ -47,19 +55,27 @@ interface KeyboardLockApi {
   unlock?: () => void;
 }
 
-function getKeyboardApi(): KeyboardLockApi | undefined {
-  return (navigator as Navigator & { keyboard?: KeyboardLockApi }).keyboard;
+export type KeyboardLockStatus =
+  | "unsupported"
+  | "inactive"
+  | "active"
+  | "denied";
+
+function getKeyboardApi(): KeyboardLockApi | null | undefined {
+  return (navigator as Navigator & { keyboard?: KeyboardLockApi | null })
+    .keyboard;
 }
 
 /*
- * DOCU: Decides if the browser default action of a key is blocked during a test.
- * Escape stays free so the test can always be stopped.
- * @param {KeyboardEvent} event - The keydown event
- * @returns {boolean} - True if preventDefault should be called
+ * DOCU: Checks if the browser exposes the Keyboard Lock API.
+ * Brave sets navigator.keyboard to null, so this returns false there.
+ * @returns {boolean} - True if keyboard.lock is available
  */
-function shouldBlock(event: KeyboardEvent): boolean {
-  return event.code !== "Escape";
+function getLockSupport(): boolean {
+  return typeof getKeyboardApi()?.lock === "function";
 }
+
+const subscribeNoop = () => () => undefined;
 
 /*
  * DOCU: Holds all keyboard tester state: pressed and tested keys, chatter
@@ -74,6 +90,17 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
   const [manualThreshold, setManualThreshold] = useState(DEFAULT_THRESHOLD);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [lockResult, setLockResult] = useState<
+    "inactive" | "active" | "denied"
+  >("inactive");
+  const lockSupported = useSyncExternalStore(
+    subscribeNoop,
+    getLockSupport,
+    () => true,
+  );
+  const lockStatus: KeyboardLockStatus = lockSupported
+    ? lockResult
+    : "unsupported";
   const [fastestTap, setFastestTap] = useState<number | null>(null);
   const [recentGaps, setRecentGaps] = useState<number[]>([]);
   const [firstTapSeen, setFirstTapSeen] = useState(false);
@@ -81,6 +108,7 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
   const [doubleTapSamples, setDoubleTapSamples] = useState<number[]>([]);
   const [doubleTapStats, setDoubleTapStats] =
     useState<DoubleTapStats>(EMPTY_TAP_STATS);
+  const [doubleTapSaved, setDoubleTapSaved] = useState(false);
   const [held, setHeld] = useState<Set<string>>(new Set());
   const [tested, setTested] = useState<Set<string>>(new Set());
   const [stats, setStats] = useState<Record<string, KeyStats>>({});
@@ -89,7 +117,7 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [lastKey, setLastKey] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState(
-    "Tester idle. Press Start Test to begin."
+    "Tester idle. Press Start Test to begin.",
   );
 
   const boardRef = useRef<HTMLDivElement>(null);
@@ -131,8 +159,7 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
 
   /*
    * DOCU: Registers a key press: updates stats, tested set, auto calibration,
-   * history log, and the screen reader message. Shared by real key presses
-   * and the simulated chatter button.
+   * history log, and the screen reader message.
    * @param {string} code - Physical key code (event.code)
    * @param {number} now - High resolution time of the press (event.timeStamp)
    * @param {number} wallClock - Date.now() value shown in the history log
@@ -156,14 +183,15 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
           gap < MAX_INTENTIONAL_GAP
         ) {
           const samples = [...samplesRef.current, gap].slice(
-            -DOUBLE_TAP_SAMPLES_LIMIT
+            -DOUBLE_TAP_SAMPLES_LIMIT,
           );
           samplesRef.current = samples;
           setDoubleTapSamples(samples);
           setDoubleTapStats({
             last: gap,
             fastest: Math.min(...samples),
-            avg: samples.reduce((sum, value) => sum + value, 0) / samples.length,
+            avg:
+              samples.reduce((sum, value) => sum + value, 0) / samples.length,
             count: samples.length,
           });
         }
@@ -174,7 +202,7 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
       ) {
         setRecentGaps((gaps) => [...gaps, gap].slice(-RECENT_GAPS_LIMIT));
         setFastestTap((fastest) =>
-          fastest === null ? gap : Math.min(fastest, gap)
+          fastest === null ? gap : Math.min(fastest, gap),
         );
       }
 
@@ -210,20 +238,20 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
       if (calibrating) {
         setAnnouncement(
           gap !== undefined
-            ? `${code} double-tap ${gap}ms — ${samplesRef.current.length} samples`
-            : `${code} pressed — tap again rapidly to measure`
+            ? `${code} double-tap ${gap}ms — ${samplesRef.current.length} of ${DOUBLE_TAP_TARGET} samples`
+            : `${code} pressed — tap again rapidly to measure`,
         );
       } else if (chatterGap !== null) {
         setAnnouncement(
-          `Warning: ${code} chatter ${chatterGap}ms under ${threshold}ms`
+          `Warning: ${code} chatter ${chatterGap}ms under ${threshold}ms`,
         );
       } else {
         setAnnouncement(
-          `${code} pressed${gap !== undefined ? `, ${gap}ms since release` : ""}`
+          `${code} pressed${gap !== undefined ? `, ${gap}ms since release` : ""}`,
         );
       }
     },
-    [addLog]
+    [addLog],
   );
 
   const recordRelease = useCallback(
@@ -238,7 +266,7 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
       }
       addLog({ code, type: "up", ts: wallClock });
     },
-    [addLog]
+    [addLog],
   );
 
   const releaseAll = useCallback(() => {
@@ -260,7 +288,7 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
       releaseAll();
       setAnnouncement(message);
     },
-    [releaseAll]
+    [releaseAll],
   );
 
   const toggleTest = useCallback(() => {
@@ -276,7 +304,7 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
     if (!running) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (shouldBlock(event)) event.preventDefault();
+      event.preventDefault();
       const wallClock = Date.now();
 
       if (event.repeat) {
@@ -290,8 +318,6 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
       setMaxHeld((max) => Math.max(max, nextHeld.size));
       setSelectedKey(event.code);
       recordPress(event.code, event.timeStamp, wallClock);
-
-      if (event.code === "Escape") stopTest("Test stopped via Escape");
     };
 
     const onKeyUp = (event: KeyboardEvent) => {
@@ -311,7 +337,7 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
       window.removeEventListener("keyup", onKeyUp, { capture: true });
       window.removeEventListener("blur", releaseAll);
     };
-  }, [running, addLog, recordPress, recordRelease, releaseAll, stopTest]);
+  }, [running, addLog, recordPress, recordRelease, releaseAll]);
 
   useEffect(() => {
     const onChange = () => {
@@ -319,8 +345,15 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
       const keyboard = getKeyboardApi();
       setIsFullscreen(active);
       setAnnouncement(active ? "Entered fullscreen" : "Exited fullscreen");
-      if (active) keyboard?.lock?.()?.catch(() => undefined);
-      else keyboard?.unlock?.();
+      if (active) {
+        keyboard
+          ?.lock?.()
+          ?.then(() => setLockResult("active"))
+          .catch(() => setLockResult("denied"));
+      } else {
+        keyboard?.unlock?.();
+        setLockResult("inactive");
+      }
     };
 
     document.addEventListener("fullscreenchange", onChange);
@@ -352,26 +385,13 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
     doubleTapRef.current = false;
     samplesRef.current = [];
     setDoubleTapMode(false);
+    setDoubleTapSaved(false);
     setDoubleTapSamples([]);
     setDoubleTapStats(EMPTY_TAP_STATS);
-    setAnnouncement("Test reset. Pressed keys cleared. Auto calibration reset.");
+    setAnnouncement(
+      "Test reset. Pressed keys cleared. Auto calibration reset.",
+    );
   }, []);
-
-  /*
-   * DOCU: Fakes a quick double press on KeyA by backdating its release time
-   * below the active threshold, then runs the normal press logic.
-   */
-  const simulateChatter = useCallback(() => {
-    if (doubleTapRef.current) return;
-    const now = performance.now();
-    const gap = 3 + Math.floor(Math.random() * (thresholdRef.current - 3));
-    const base = statsRef.current.KeyA ?? EMPTY_STATS;
-    statsRef.current = {
-      ...statsRef.current,
-      KeyA: { ...base, lastUp: now - gap },
-    };
-    recordPress("KeyA", now, Date.now());
-  }, [recordPress]);
 
   /*
    * DOCU: Turns double-tap calibration on or off. While on, chatter flags are
@@ -386,17 +406,18 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
 
       if (samples.length > 0) {
         const fastest = Math.min(...samples);
+        setDoubleTapSaved(true);
         setFastestTap((prev) =>
-          prev === null ? fastest : Math.min(prev, fastest)
+          prev === null ? fastest : Math.min(prev, fastest),
         );
         setRecentGaps((gaps) =>
-          [...gaps, ...samples].slice(-DOUBLE_TAP_SAMPLES_LIMIT)
+          [...gaps, ...samples].slice(-DOUBLE_TAP_SAMPLES_LIMIT),
         );
         setAnnouncement(
           `Double-tap calibration saved. Fastest: ${fastest}ms → auto threshold ${Math.max(
             MIN_THRESHOLD,
-            Math.floor(fastest * 0.5)
-          )}ms`
+            Math.floor(fastest * 0.5),
+          )}ms`,
         );
       } else {
         setAnnouncement("Double-tap calibration exited with no data.");
@@ -405,14 +426,25 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
     }
 
     doubleTapRef.current = true;
+    setDoubleTapSaved(false);
     samplesRef.current = [];
     setDoubleTapMode(true);
     setDoubleTapSamples([]);
     setDoubleTapStats(EMPTY_TAP_STATS);
     setAnnouncement(
-      "Double-tap calibration active — tap same key rapidly. Chatter detection paused."
+      "Double-tap calibration active — tap same key rapidly. Chatter detection paused.",
     );
   }, []);
+
+  /*
+   * DOCU: Ends double-tap calibration once enough samples are collected.
+   * Runs the same save logic as flipping the switch off.
+   */
+  useEffect(() => {
+    if (doubleTapMode && doubleTapStats.count >= DOUBLE_TAP_TARGET) {
+      toggleDoubleTap();
+    }
+  }, [doubleTapMode, doubleTapStats.count, toggleDoubleTap]);
 
   const clearLog = useCallback(() => setLog([]), []);
 
@@ -423,7 +455,7 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
       if (tested.has(code)) return "tested";
       return "untested";
     },
-    [held, stats, tested]
+    [held, stats, tested],
   );
 
   const chatterKeys = useMemo<ChatterEntry[]>(
@@ -432,14 +464,14 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
         .filter(([, keyStats]) => keyStats.chatterCount > 0)
         .map(([code, keyStats]) => ({ code, ...keyStats }))
         .sort((a, b) => b.chatterCount - a.chatterCount),
-    [stats]
+    [stats],
   );
 
   const totalKeys = codes.length;
   const testedCount = codes.filter((code) => tested.has(code)).length;
   const untestedCount = totalKeys - testedCount;
   const progress = totalKeys ? (testedCount / totalKeys) * 100 : 0;
-  const selectedStats = selectedKey ? stats[selectedKey] ?? null : null;
+  const selectedStats = selectedKey ? (stats[selectedKey] ?? null) : null;
 
   return {
     boardRef,
@@ -448,11 +480,13 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
     manualThreshold,
     advancedOpen,
     isFullscreen,
+    lockStatus,
     fastestTap,
     recentGaps,
     doubleTapMode,
     doubleTapSamples,
     doubleTapStats,
+    doubleTapSaved,
     held,
     stats,
     log,
@@ -471,7 +505,6 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
     progress,
     toggleTest,
     resetTest,
-    simulateChatter,
     toggleDoubleTap,
     toggleFullscreen,
     clearLog,

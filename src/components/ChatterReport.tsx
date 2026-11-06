@@ -1,11 +1,6 @@
 import type { ChatterEntry } from "@/hooks/useKeyTester";
 import type { DoubleTapStats } from "@/types/keyboard";
-import {
-  CALIBRATION_TAPS,
-  MANUAL_MAX,
-  MANUAL_MIN,
-  MIN_THRESHOLD,
-} from "@/hooks/useKeyTester";
+import { CALIBRATION_TAPS, MIN_THRESHOLD } from "@/hooks/useKeyTester";
 
 interface ChatterReportProps {
   manualMode: boolean;
@@ -19,11 +14,7 @@ interface ChatterReportProps {
   doubleTapMode: boolean;
   doubleTapSamples: number[];
   doubleTapStats: DoubleTapStats;
-  advancedOpen: boolean;
   chatterKeys: ChatterEntry[];
-  onManualMode: (value: boolean) => void;
-  onManualThreshold: (value: number) => void;
-  onToggleAdvanced: () => void;
 }
 
 export default function ChatterReport({
@@ -38,17 +29,13 @@ export default function ChatterReport({
   doubleTapMode,
   doubleTapSamples,
   doubleTapStats,
-  advancedOpen,
   chatterKeys,
-  onManualMode,
-  onManualThreshold,
-  onToggleAdvanced,
 }: ChatterReportProps) {
   return (
     <div className="rounded-[16px] border border-zinc-200 bg-white shadow-sm p-4">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-[12px] font-semibold tracking-wide uppercase text-zinc-500">
-          Chatter Report
+          Double-typing Report
         </h3>
         <div className="flex items-center gap-2">
           {doubleTapMode ? (
@@ -119,20 +106,6 @@ export default function ChatterReport({
 
       <div className="rounded-[12px] border border-zinc-200 bg-[#fcfcfb] p-3 mb-3">
         <div className="flex items-center gap-2 mb-2">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium border ${
-              manualMode
-                ? "bg-zinc-100 border-zinc-200 text-zinc-600"
-                : "bg-emerald-50 border-emerald-200 text-emerald-800"
-            }`}
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                manualMode ? "bg-zinc-400" : "bg-emerald-500 animate-pulse"
-              }`}
-            />
-            {manualMode ? "Manual" : isCalibrating ? "Auto (learning...)" : "Auto"}
-          </span>
           {isCalibrating && !manualMode && (
             <span className="mono text-[10px] text-zinc-500 border border-zinc-200 bg-white rounded-full px-2 py-0.5">
               {calibrationTaps}/{CALIBRATION_TAPS} taps to calibrate
@@ -183,71 +156,7 @@ export default function ChatterReport({
           <div className="text-[11px] text-zinc-500">
             Tip: Enable double-tap mode to measure precisely, or tap same key 3× to help auto-calibrate
           </div>
-          <button
-            onClick={onToggleAdvanced}
-            aria-expanded={advancedOpen}
-            className="text-[11px] font-medium text-zinc-700 hover:text-zinc-900 underline underline-offset-4 decoration-zinc-300 hover:decoration-zinc-700"
-          >
-            Advanced → manual threshold
-          </button>
         </div>
-
-        {advancedOpen && (
-          <div className="mt-3 pt-3 border-t border-zinc-200 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium tracking-wide uppercase text-zinc-500">
-                Override auto detection
-              </span>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={manualMode}
-                  onChange={(event) => onManualMode(event.target.checked)}
-                  aria-label="Use manual threshold"
-                  className="sr-only"
-                />
-                <span
-                  className={`h-4 w-7 rounded-full p-0.5 flex transition ${
-                    manualMode ? "bg-zinc-900 justify-end" : "bg-zinc-300 justify-start"
-                  }`}
-                >
-                  <span className="h-3 w-3 rounded-full bg-white block shadow-sm" />
-                </span>
-                <span className="text-[11px] font-medium text-zinc-700">
-                  {manualMode ? "Manual on" : "Auto"}
-                </span>
-              </label>
-            </div>
-            <div className="flex items-center gap-3 rounded-xl bg-zinc-50 border border-zinc-200 p-3">
-              <span className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
-                Threshold
-              </span>
-              <input
-                type="range"
-                min={MANUAL_MIN}
-                max={MANUAL_MAX}
-                value={manualThreshold}
-                onChange={(event) => onManualThreshold(Number(event.target.value))}
-                aria-label="Manual chatter threshold in milliseconds"
-                className="w-[112px] flex-1"
-              />
-              <span
-                className={`mono text-[12px] font-medium border rounded-full px-2.5 py-1 ${
-                  manualMode
-                    ? "bg-zinc-900 text-white border-zinc-900"
-                    : "bg-white text-zinc-600 border-zinc-200"
-                }`}
-              >
-                {manualThreshold} ms
-              </span>
-            </div>
-            <div className="text-[10.5px] text-zinc-500 leading-relaxed">
-              Manual overrides auto calculation. Auto = max({MIN_THRESHOLD},
-              fastestTap × 0.5). Intentional taps are gaps &gt;50ms. Chatter is
-              gaps &lt; {activeThreshold}ms.
-            </div>
-          </div>
-        )}
       </div>
 
       {doubleTapMode ? (
@@ -269,7 +178,7 @@ export default function ChatterReport({
             ✓
           </div>
           <div className="text-[13px] font-medium text-zinc-700">
-            No chatter detected
+            No double-typing detected
           </div>
           <div className="text-[11.5px] text-zinc-500 mt-1 max-w-[28ch] mx-auto">
             Press keys repeatedly. Short gaps under {activeThreshold}ms will

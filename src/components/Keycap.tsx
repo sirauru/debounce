@@ -1,6 +1,6 @@
 import type { KeyDef, KeyState } from "@/types/keyboard";
 
-const UNIT_WIDTH = 52;
+export const KEY_GAP = 6;
 
 const STATE_CLASSES: Record<KeyState, string> = {
   pressed:
@@ -19,7 +19,10 @@ interface KeycapProps {
 }
 
 export default function Keycap({ def, state, count, onSelect }: KeycapProps) {
-  const width = def.w * UNIT_WIDTH;
+  /*
+   * Width adds the gaps a wide key spans, so every row lines up.
+   */
+  const width = `calc(var(--u) * ${def.w} + ${(def.w - 1) * KEY_GAP}px)`;
   const isSpace = def.type === "space";
 
   return (
@@ -28,13 +31,21 @@ export default function Keycap({ def, state, count, onSelect }: KeycapProps) {
       role="button"
       tabIndex={0}
       aria-label={`${def.label} ${def.code} ${state}`}
-      className={`keycap motion-safe relative select-none rounded-[10px] border flex flex-col justify-between p-[7px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 ${
+      className={`keycap motion-safe relative select-none rounded-[10px] border flex flex-col justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 ${
         STATE_CLASSES[state]
       } ${isSpace ? "items-center justify-center" : ""}`}
-      style={{ width, minWidth: width, height: UNIT_WIDTH }}
+      style={{
+        width,
+        minWidth: width,
+        height: "var(--u)",
+        padding: "calc(var(--u) * 0.13)",
+      }}
     >
       <div className="flex items-start justify-between w-full">
-        <span className="mono text-[11px] font-medium leading-none tracking-tight">
+        <span
+          className="mono font-medium leading-none tracking-tight"
+          style={{ fontSize: "clamp(8px, calc(var(--u) * 0.24), 11px)" }}
+        >
           {def.label}
         </span>
         {state === "tested" && (
@@ -49,11 +60,17 @@ export default function Keycap({ def, state, count, onSelect }: KeycapProps) {
         )}
       </div>
       {def.subLabel && (
-        <span className="mono text-[9px] opacity-60 leading-none">
+        <span
+          className="mono opacity-60 leading-none"
+          style={{ fontSize: "clamp(7px, calc(var(--u) * 0.19), 9px)" }}
+        >
           {def.subLabel}
         </span>
       )}
-      <span className="mono text-[8.5px] opacity-40 leading-none truncate">
+      <span
+        className="mono opacity-40 leading-none truncate"
+        style={{ fontSize: "clamp(6.5px, calc(var(--u) * 0.17), 8.5px)" }}
+      >
         {def.code}
       </span>
       {count > 0 && (
