@@ -1,5 +1,4 @@
 import type { ChatterEntry } from "@/hooks/useKeyTester";
-import type { DoubleTapStats } from "@/types/keyboard";
 import { CALIBRATION_TAPS, MIN_THRESHOLD } from "@/hooks/useKeyTester";
 
 interface ChatterReportProps {
@@ -12,8 +11,6 @@ interface ChatterReportProps {
   isCalibrating: boolean;
   calibrationTaps: number;
   doubleTapMode: boolean;
-  doubleTapSamples: number[];
-  doubleTapStats: DoubleTapStats;
   chatterKeys: ChatterEntry[];
 }
 
@@ -27,8 +24,6 @@ export default function ChatterReport({
   isCalibrating,
   calibrationTaps,
   doubleTapMode,
-  doubleTapSamples,
-  doubleTapStats,
   chatterKeys,
 }: ChatterReportProps) {
   return (
@@ -39,70 +34,27 @@ export default function ChatterReport({
         </h3>
         <div className="flex items-center gap-2">
           {doubleTapMode ? (
-            <span className="mono text-[10px] px-2 py-0.5 rounded-full bg-violet-600 text-white border border-violet-600 animate-pulse">
-              DOUBLE-TAP ACTIVE
-            </span>
+            <>
+              <span className="mono text-[10px] px-2 py-0.5 rounded-full bg-violet-600 text-white border border-violet-600 animate-pulse">
+                DOUBLE-TAP ACTIVE
+              </span>
+              <span className="mono text-[10px] px-2 py-0.5 rounded-full border bg-violet-50 text-violet-800 border-violet-200">
+                Calibrating
+              </span>
+            </>
           ) : (
-            <span className="mono text-[10px] px-2 py-0.5 rounded-full bg-zinc-100 border border-zinc-200">
-              Auto-repeat ignored
+            <span
+              className={`mono text-[10px] px-2 py-0.5 rounded-full border ${
+                manualMode
+                  ? "bg-zinc-900 text-white border-zinc-900"
+                  : "bg-emerald-50 text-emerald-800 border-emerald-200"
+              }`}
+            >
+              {manualMode ? "Manual" : "Auto"} threshold: {activeThreshold}ms
             </span>
           )}
-          <span
-            className={`mono text-[10px] px-2 py-0.5 rounded-full border ${
-              manualMode
-                ? "bg-zinc-900 text-white border-zinc-900"
-                : doubleTapMode
-                  ? "bg-violet-50 text-violet-800 border-violet-200"
-                  : "bg-emerald-50 text-emerald-800 border-emerald-200"
-            }`}
-          >
-            {doubleTapMode ? "Calibrating" : manualMode ? "Manual" : "Auto"}
-          </span>
         </div>
       </div>
-
-      {doubleTapMode && (
-        <div className="mb-3 rounded-[12px] border border-violet-200 bg-violet-50 px-3 py-2.5">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-violet-600 animate-pulse" />
-            <span className="text-[12px] font-medium text-violet-900">
-              Double-tap calibration active — chatter detection paused
-            </span>
-          </div>
-          <div className="mt-1.5 mono text-[11px] text-violet-800 leading-relaxed">
-            {doubleTapStats.count > 0 ? (
-              <span>
-                Last interval:{" "}
-                <span className="font-semibold">{doubleTapStats.last}ms</span> |
-                Fastest:{" "}
-                <span className="font-semibold">{doubleTapStats.fastest}ms</span>{" "}
-                | Average:{" "}
-                <span className="font-semibold">
-                  {Math.round(doubleTapStats.avg ?? 0)}ms
-                </span>{" "}
-                · {doubleTapStats.count} samples
-              </span>
-            ) : (
-              <span>
-                Tap same key rapidly to measure your speed. This sets your auto
-                threshold.
-              </span>
-            )}
-          </div>
-          {doubleTapSamples.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {doubleTapSamples.slice(-8).map((sample, index) => (
-                <span
-                  key={index}
-                  className="mono text-[10px] px-1.5 py-0.5 rounded-full bg-white border border-violet-200 text-violet-700"
-                >
-                  {sample}ms
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
 
       <div className="rounded-[12px] border border-zinc-200 bg-[#fcfcfb] p-3 mb-3">
         <div className="flex items-center gap-2 mb-2">

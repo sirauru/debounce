@@ -1,0 +1,230 @@
+"use client";
+
+import { useId, useRef, useState, useEffect } from "react";
+import type { KeyboardEvent } from "react";
+import type { LayoutOption, LayoutStandard } from "@/data/layouts";
+
+interface LayoutPickerProps {
+  options: LayoutOption[];
+  selectedId: string;
+  disabled: boolean;
+  onChange: (id: string) => void;
+}
+
+const STANDARDS: LayoutStandard[] = ["ANSI", "ISO"];
+
+/*
+ * DOCU: Custom dropdown for the keyboard layout, grouped by ANSI and ISO.
+ * Locked while a test runs so Space or Enter cannot change it mid-test.
+ * Supports mouse and keyboard: Arrow keys, Home, End, Enter, Space, Escape.
+ * @param {LayoutOption[]} options - All layouts
+ * @param {string} selectedId - Active layout id
+ * @param {boolean} disabled - True while the test is running
+ * @param {function} onChange - Called with the new layout id
+ */
+export default function LayoutPicker({
+  options,
+  selectedId,
+  disabled,
+  onChange,
+}: LayoutPickerProps) {
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
+
+  const ordered = STANDARDS.flatMap((standard) =>
+    options.filter((item) => item.standard === standard)
+  );
+  const selectedIndex = Math.max(
+    0,
+    ordered.findIndex((item) => item.id === selectedId)
+  );
+  const selected = ordered[selectedIndex];
+  const isOpen = open && !disabled;
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const onPointerDown = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [isOpen]);
+
+  const openList = () => {
+    setActiveIndex(selectedIndex);
+    setOpen(true);
+  };
+
+  const choose = (id: string) => {
+    onChange(id);
+    setOpen(false);
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (disabled) return;
+    const last = ordered.length - 1;
+
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        if (isOpen) setActiveIndex((index) => Math.min(index + 1, last));
+        else openList();
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        if (isOpen) setActiveIndex((index) => Math.max(index - 1, 0));
+        else openList();
+        break;
+      case "Home":
+        if (isOpen) {
+          event.preventDefault();
+          setActiveIndex(0);
+        }
+        break;
+      case "End":
+        if (isOpen) {
+          event.preventDefault();
+          setActiveIndex(last);
+        }
+        break;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        if (isOpen) choose(ordered[activeIndex].id);
+        else openList();
+        break;
+      case "Escape":
+        if (isOpen) {
+          event.preventDefault();
+          setOpen(false);
+        }
+        break;
+      case "Tab":
+        setOpen(false);
+        break;
+    }
+  };
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        role="combobox"
+        aria-label="Keyboard size"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={listId}
+        aria-activedescendant={
+          isOpen ? `${listId}-${ordered[activeIndex].id}` : undefined
+        }
+        disabled={disabled}
+        title={disabled ? "Stop the test to change the keyboard size." : undefined}
+        onClick={() => (isOpen ? setOpen(false) : openList())}
+        onKeyDown={onKeyDown}
+        onKeyUp={(event) => {
+          if (event.key === " ") event.preventDefault();
+        }}
+        className={`inline-flex h-8 items-center gap-2 rounded-full border px-3.5 text-[12px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 ${
+          isOpen
+            ? "border-zinc-900 bg-white text-zinc-900"
+            : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
+        }`}
+      >
+        <span>
+          {selected.label} {selected.standard}
+        </span>
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          fill="none"
+          aria-hidden="true"
+          className={`motion-safe text-zinc-500 transition-transform ${
+            isOpen ? "rotate-180" : ""
+          }`}
+        >
+          <path
+            d="M3 4.5L6 7.5L9 4.5"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+
+      {isOpen && (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label="Keyboard size"
+          className="absolute left-0 top-full z-40 mt-2 w-[200px] max-w-[calc(100vw-2rem)] rounded-[14px] border border-zinc-200 bg-white p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_rgba(0,0,0,0.1)]"
+        >
+          {STANDARDS.map((standard, groupIndex) => (
+            <li key={standard} role="presentation">
+              <div
+                className={`mono px-2.5 pb-1 text-[10px] tracking-widest text-zinc-400 ${
+                  groupIndex === 0 ? "pt-1.5" : "mt-1 border-t border-zinc-100 pt-2.5"
+                }`}
+              >
+                {standard}
+              </div>
+              <ul role="presentation">
+                {ordered
+                  .filter((item) => item.standard === standard)
+                  .map((item) => {
+                    const index = ordered.indexOf(item);
+                    const isSelected = item.id === selectedId;
+                    const isActive = index === activeIndex;
+
+                    return (
+                      <li
+                        key={item.id}
+                        id={`${listId}-${item.id}`}
+                        role="option"
+                        aria-selected={isSelected}
+                        onMouseEnter={() => setActiveIndex(index)}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => choose(item.id)}
+                        className={`flex cursor-pointer items-center justify-between rounded-[10px] px-2.5 py-2 text-[12.5px] ${
+                          isActive ? "bg-zinc-100" : ""
+                        } ${
+                          isSelected
+                            ? "font-semibold text-zinc-900"
+                            : "font-medium text-zinc-600"
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        {isSelected && (
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 12 12"
+                            fill="none"
+                            aria-hidden="true"
+                            className="text-emerald-600"
+                          >
+                            <path
+                              d="M2.5 6.5L5 9L9.5 3.5"
+                              stroke="currentColor"
+                              strokeWidth="1.75"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        )}
+                      </li>
+                    );
+                  })}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

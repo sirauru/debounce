@@ -15,14 +15,6 @@ export default function Header() {
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="hidden md:flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1.5 shadow-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="mono text-[11px] tracking-widest font-medium text-zinc-600">
-              FREE • RUNS IN YOUR BROWSER
-            </span>
-          </div>
-        </div>
       </div>
     </header>
   );

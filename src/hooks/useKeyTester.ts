@@ -321,6 +321,15 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
     };
 
     const onKeyUp = (event: KeyboardEvent) => {
+      /*
+       * Browsers on Windows often send only keyup for PrintScreen.
+       * Count it as a press so the key is marked as tested.
+       */
+      if (event.code === "PrintScreen" && !heldRef.current.has(event.code)) {
+        setSelectedKey(event.code);
+        recordPress(event.code, event.timeStamp, Date.now());
+      }
+
       const nextHeld = new Set(heldRef.current);
       nextHeld.delete(event.code);
       heldRef.current = nextHeld;

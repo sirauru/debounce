@@ -1,6 +1,8 @@
 import type { DoubleTapStats } from "@/types/keyboard";
+import LayoutPicker from "@/components/LayoutPicker";
+import type { LayoutOption } from "@/data/layouts";
+import type { ChatterEntry } from "@/hooks/useKeyTester";
 import { MANUAL_MAX, MANUAL_MIN, MIN_THRESHOLD } from "@/hooks/useKeyTester";
-import type { KeyboardLockStatus } from "@/hooks/useKeyTester";
 
 interface ControlsProps {
   running: boolean;
@@ -13,13 +15,16 @@ interface ControlsProps {
   doubleTapMode: boolean;
   doubleTapStats: DoubleTapStats;
   doubleTapSaved: boolean;
+  chatterKeys: ChatterEntry[];
   onToggle: () => void;
   onReset: () => void;
   onDoubleTap: () => void;
   onFullscreen: () => void;
   advancedOpen: boolean;
-  lockStatus: KeyboardLockStatus;
   advancedView: boolean;
+  layoutOptions: LayoutOption[];
+  layoutId: string;
+  onLayoutChange: (id: string) => void;
   onToggleView: () => void;
   manualThreshold: number;
   autoThreshold: number;
@@ -39,13 +44,16 @@ export default function Controls({
   doubleTapMode,
   doubleTapStats,
   doubleTapSaved,
+  chatterKeys,
   onToggle,
   onReset,
   onDoubleTap,
   onFullscreen,
   advancedOpen,
-  lockStatus,
   advancedView,
+  layoutOptions,
+  layoutId,
+  onLayoutChange,
   onToggleView,
   manualThreshold,
   autoThreshold,
@@ -53,6 +61,42 @@ export default function Controls({
   onManualMode,
   onManualThreshold,
 }: ControlsProps) {
+  /*
+   * Short status shown beside the untested count. Flagged keys win over
+   * the all-clear message.
+   */
+  const flagged = chatterKeys.map((entry) =>
+    entry.code.replace(/^(Key|Digit)/, "")
+  );
+  const flaggedLabel =
+    flagged.slice(0, 3).join(", ") +
+    (flagged.length > 3 ? ` +${flagged.length - 3}` : "");
+  const status =
+    flagged.length > 0
+      ? {
+          text: `${flaggedLabel} may be typing twice`,
+          tone: "bg-amber-50 border-amber-200 text-amber-800",
+        }
+      : totalKeys > 0 && untestedCount === 0
+        ? {
+            text: "All keys work",
+            tone: "bg-emerald-50 border-emerald-200 text-emerald-800",
+          }
+        : null;
+  const progressBlock = (
+    <div className="ml-auto text-right">
+      <div className="mono text-[12px] font-medium text-zinc-700">
+        {untestedCount} / {totalKeys} untested
+      </div>
+      <div className="mt-1 ml-auto h-1.5 w-[140px] rounded-full bg-zinc-100 overflow-hidden border border-zinc-200">
+        <div
+          className="h-full bg-zinc-900 transition-all"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+    </div>
+  );
+
   return (
     <div className="rounded-[16px] border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.03)] p-4 md:p-5">
       <div className="flex flex-wrap items-center gap-3">
@@ -77,6 +121,12 @@ export default function Controls({
         >
           Reset
         </button>
+        <LayoutPicker
+          options={layoutOptions}
+          selectedId={layoutId}
+          disabled={running}
+          onChange={onLayoutChange}
+        />
         <div
           className={`${advancedView ? "inline-flex" : "hidden"} h-8 items-center gap-2.5 rounded-full border px-3.5 transition-all ${
             doubleTapMode
@@ -147,20 +197,29 @@ export default function Controls({
         >
           {advancedView ? "Hide advanced" : "Advanced"}
         </button>
-        <div className="ml-auto flex items-center gap-3">
-          <div className="text-right">
-            <div className="mono text-[12px] font-medium text-zinc-700">
-              {untestedCount} / {totalKeys} untested
-            </div>
-            <div className="mt-1 h-1.5 w-[140px] rounded-full bg-zinc-100 overflow-hidden border border-zinc-200">
-              <div
-                className="h-full bg-zinc-900 transition-all"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-          </div>
-        </div>
+        {status && !advancedView && (
+          <span
+            className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${status.tone}`}
+          >
+            {status.text}
+          </span>
+        )}
+        {!advancedView && progressBlock}
       </div>
+      {advancedView && (
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <div>
+            {status && (
+              <span
+                className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${status.tone}`}
+              >
+                {status.text}
+              </span>
+            )}
+          </div>
+          {progressBlock}
+        </div>
+      )}
       {advancedView && advancedOpen && (
         <div className="mt-3 pt-3 border-t border-zinc-200 space-y-3">
           <div className="flex items-center justify-between">
@@ -241,40 +300,6 @@ export default function Controls({
         </div>
       )}
 
-      <div
-        className={`mt-4 flex-wrap gap-2 text-[11.5px] leading-[1.4] text-zinc-500 ${
-          advancedView ? "flex" : "hidden"
-        }`}
-      >
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
-            lockStatus === "active"
-              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-              : lockStatus === "inactive"
-                ? "bg-zinc-50 border-zinc-200 text-zinc-600"
-                : "bg-amber-50 border-amber-200 text-amber-800"
-          }`}
-        >
-          {lockStatus === "active" &&
-            "Keyboard lock on • Win key and shortcuts captured"}
-          {lockStatus === "inactive" &&
-            "Enter fullscreen to capture Win key and shortcuts"}
-          {lockStatus === "denied" &&
-            "Keyboard lock denied by browser • Win key may trigger"}
-          {lockStatus === "unsupported" &&
-            "Keyboard lock unavailable in this browser • Win key and shortcuts will trigger"}
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-emerald-800">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />{" "}
-          {manualMode ? "Manual" : "Auto"} threshold: {activeThreshold}ms
-        </span>
-        {doubleTapMode && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-600 border border-violet-600 px-2.5 py-1 text-white animate-pulse">
-            <span className="h-1.5 w-1.5 rounded-full bg-white" /> DOUBLE-TAP
-            CALIBRATION
-          </span>
-        )}
-      </div>
     </div>
   );
 }

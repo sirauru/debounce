@@ -8,12 +8,37 @@ import Header from "@/components/Header";
 import KeyboardBoard from "@/components/KeyboardBoard";
 import KeystrokeHistory from "@/components/KeystrokeHistory";
 import LiveStats from "@/components/LiveStats";
-import ResultBanner from "@/components/ResultBanner";
-import { ANSI_75 } from "@/data/layouts/ansi75";
+import LockToast from "@/components/LockToast";
+import {
+  DEFAULT_LAYOUT_ID,
+  getLayoutOption,
+  LAYOUT_OPTIONS,
+} from "@/data/layouts";
 import { useKeyTester } from "@/hooks/useKeyTester";
 
 export default function KeyboardTester() {
-  const tester = useKeyTester(ANSI_75);
+  const [layoutId, setLayoutId] = useState(DEFAULT_LAYOUT_ID);
+  const layoutOption = getLayoutOption(layoutId);
+  const tester = useKeyTester(layoutOption.layout);
+
+  /*
+   * DOCU: Switches the keyboard size and clears the test. Keys from the old
+   * layout would otherwise count as tested on the new one.
+   * @param {string} id - Layout id from the picker
+   */
+  const changeLayout = (id: string) => {
+    setLayoutId(id);
+    tester.resetTest();
+  };
+
+  /*
+   * DOCU: Stops the test and leaves fullscreen. Used by the red dot, since
+   * keys are captured during a test and cannot be used to get out.
+   */
+  const exitTest = async () => {
+    if (tester.running) tester.toggleTest();
+    if (tester.isFullscreen) await tester.toggleFullscreen();
+  };
   const [advancedView, setAdvancedView] = useState(false);
 
   return (
@@ -26,21 +51,16 @@ export default function KeyboardTester() {
         className="min-h-screen"
       >
         <Header />
+        <LockToast status={tester.lockStatus} running={tester.running} />
 
         <main
-          className={`max-w-[1680px] mx-auto px-3 md:px-8 py-5 md:py-7 grid grid-cols-1 gap-5 items-start ${
+          className={`mx-auto px-3 md:px-8 py-5 md:py-7 grid grid-cols-1 gap-5 items-start ${
             advancedView
-              ? "lg:grid-cols-[minmax(0,1.7fr)_minmax(320px,0.85fr)]"
-              : "max-w-[1200px]"
+              ? "max-w-[1680px] lg:grid-cols-[minmax(0,1.7fr)_minmax(320px,0.85fr)]"
+              : "max-w-[1060px]"
           }`}
         >
           <div className="flex flex-col gap-4 min-w-0">
-            <ResultBanner
-              running={tester.running}
-              untestedCount={tester.untestedCount}
-              totalKeys={tester.totalKeys}
-              chatterKeys={tester.chatterKeys}
-            />
 
             <div aria-live="polite" aria-atomic="true" className="sr-only">
               {tester.announcement}
@@ -60,10 +80,13 @@ export default function KeyboardTester() {
               doubleTapMode={tester.doubleTapMode}
               doubleTapStats={tester.doubleTapStats}
               onDoubleTap={tester.toggleDoubleTap}
+              chatterKeys={tester.chatterKeys}
               doubleTapSaved={tester.doubleTapSaved}
               advancedOpen={tester.advancedOpen}
-              lockStatus={tester.lockStatus}
               advancedView={advancedView}
+              layoutOptions={LAYOUT_OPTIONS}
+              layoutId={layoutId}
+              onLayoutChange={changeLayout}
               onToggleView={() => setAdvancedView((open) => !open)}
               manualThreshold={tester.manualThreshold}
               autoThreshold={tester.autoThreshold}
@@ -74,7 +97,12 @@ export default function KeyboardTester() {
 
             <KeyboardBoard
               boardRef={tester.boardRef}
-              layout={ANSI_75}
+              layout={layoutOption.layout}
+              units={layoutOption.units}
+              isFullscreen={tester.isFullscreen}
+              onToggleTest={tester.toggleTest}
+              onToggleFullscreen={tester.toggleFullscreen}
+              onExit={exitTest}
               running={tester.running}
               heldCount={tester.held.size}
               maxHeld={tester.maxHeld}
@@ -114,8 +142,6 @@ export default function KeyboardTester() {
               isCalibrating={tester.isCalibrating}
               calibrationTaps={tester.calibrationTaps}
               doubleTapMode={tester.doubleTapMode}
-              doubleTapSamples={tester.doubleTapSamples}
-              doubleTapStats={tester.doubleTapStats}
               chatterKeys={tester.chatterKeys}
             />
 

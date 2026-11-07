@@ -85,7 +85,7 @@ export const ANSI_75: KeyboardLayout = [
     { code: "Period", label: ".", subLabel: ">", w: 1, type: "alpha" },
     { code: "Slash", label: "/", subLabel: "?", w: 1, type: "alpha" },
     { code: "ShiftRight", label: "Shift", w: 2.75, type: "mod" },
-    { code: "ArrowUp", label: "↑", w: 1, type: "arrow" },
+    { code: "ArrowUp", label: "↑", w: 1, type: "arrow", gapBefore: 1 },
   ],
   [
     { code: "ControlLeft", label: "Ctrl", w: 1.25, type: "mod" },
