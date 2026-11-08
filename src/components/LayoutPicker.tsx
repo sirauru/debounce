@@ -127,15 +127,12 @@ export default function LayoutPicker({
           isOpen ? `${listId}-${ordered[activeIndex].id}` : undefined
         }
         disabled={disabled}
-        title={
-          disabled ? "Stop the test to change the keyboard size." : undefined
-        }
         onClick={() => (isOpen ? setOpen(false) : openList())}
         onKeyDown={onKeyDown}
         onKeyUp={(event) => {
           if (event.key === " ") event.preventDefault();
         }}
-        className={`inline-flex h-8 items-center gap-2 rounded-full border px-3.5 text-[12px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`peer/trigger inline-flex h-8 items-center gap-2 rounded-full border px-3.5 text-[12px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 ${
           isOpen
             ? "border-zinc-900 bg-white text-zinc-900"
             : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
@@ -163,6 +160,16 @@ export default function LayoutPicker({
           />
         </svg>
       </button>
+
+      {!isOpen && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-full z-20 mt-2.5 hidden whitespace-nowrap rounded-lg bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium leading-none text-white shadow-lg peer-hover/trigger:block peer-focus-visible/trigger:block"
+        >
+          <span className="absolute -top-1 left-[14px] h-2 w-2 rotate-45 bg-zinc-900" />
+          {disabled ? "Stop the test to change the size" : "Keyboard size"}
+        </span>
+      )}
 
       {isOpen && (
         <ul
@@ -202,7 +209,7 @@ export default function LayoutPicker({
                   onMouseEnter={() => setActiveIndex(index)}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => choose(item.id)}
-                  className={`flex cursor-pointer items-center justify-between rounded-[10px] px-2.5 py-2 text-[12.5px] ${
+                  className={`group/opt relative flex cursor-pointer items-center justify-between rounded-[10px] px-2.5 py-2 text-[12.5px] ${
                     isActive ? "bg-zinc-100" : ""
                   } ${
                     isSelected
@@ -211,6 +218,19 @@ export default function LayoutPicker({
                   }`}
                 >
                   <span>{item.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute top-1/2 z-50 hidden w-[200px] -translate-y-1/2 rounded-lg bg-zinc-900 px-2.5 py-2 text-[11px] font-medium leading-snug text-white shadow-lg sm:group-hover/opt:block ${
+                      alignRight ? "right-full mr-3" : "left-full ml-3"
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-1/2 h-2 w-2 -translate-y-1/2 rotate-45 bg-zinc-900 ${
+                        alignRight ? "-right-1" : "-left-1"
+                      }`}
+                    />
+                    {item.hint}
+                  </span>
                   {isSelected && (
                     <svg
                       width="12"
