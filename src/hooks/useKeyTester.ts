@@ -67,9 +67,8 @@ function getKeyboardApi(): KeyboardLockApi | null | undefined {
 }
 
 /*
- * DOCU: Checks if the browser exposes the Keyboard Lock API.
- * Brave sets navigator.keyboard to null, so this returns false there.
- * @returns {boolean} - True if keyboard.lock is available
+ * DOCU: Checks for the Keyboard Lock API. Brave sets navigator.keyboard to null.
+ * @returns {boolean} - True if keyboard.lock exists
  */
 function getLockSupport(): boolean {
   return typeof getKeyboardApi()?.lock === "function";
@@ -78,11 +77,9 @@ function getLockSupport(): boolean {
 const subscribeNoop = () => () => undefined;
 
 /*
- * DOCU: Holds all keyboard tester state: pressed and tested keys, chatter
- * detection with auto-learning threshold, rollover count, history log,
- * fullscreen and Keyboard Lock handling.
+ * DOCU: Keyboard tester state, chatter detection, and actions.
  * @param {KeyboardLayout} layout - Layout used for key totals and progress
- * @returns {object} - State values, derived values, and actions for the UI
+ * @returns {object} - State, derived values, and actions for the UI
  */
 export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
   const [running, setRunning] = useState(false);
@@ -120,7 +117,7 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
     "Tester idle. Press Start Test to begin.",
   );
 
-  const boardRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLElement>(null);
   const statsRef = useRef<Record<string, KeyStats>>({});
   const heldRef = useRef<Set<string>>(new Set());
   const thresholdRef = useRef(DEFAULT_THRESHOLD);
@@ -136,17 +133,10 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
   }, [fastestTap]);
 
   const activeThreshold = manualMode ? manualThreshold : autoThreshold;
-  /*
-   * DOCU: Taps seen for calibration. The first tap has no gap, so taps = gaps + 1.
-   */
   const calibrationTaps =
     recentGaps.length > 0 ? recentGaps.length + 1 : firstTapSeen ? 1 : 0;
   const isCalibrating = calibrationTaps < CALIBRATION_TAPS && !manualMode;
 
-  /*
-   * Handlers read the threshold from a ref so the key listeners are not
-   * re-attached every time the threshold changes.
-   */
   useEffect(() => {
     thresholdRef.current = activeThreshold;
   }, [activeThreshold]);
@@ -158,8 +148,7 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
   }, []);
 
   /*
-   * DOCU: Registers a key press: updates stats, tested set, auto calibration,
-   * history log, and the screen reader message.
+   * DOCU: Registers a key press: stats, calibration, history log, announcement.
    * @param {string} code - Physical key code (event.code)
    * @param {number} now - High resolution time of the press (event.timeStamp)
    * @param {number} wallClock - Date.now() value shown in the history log
@@ -296,10 +285,6 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
     else startTest();
   }, [running, startTest, stopTest]);
 
-  /*
-   * Focus is cleared on start. Without it, Space or Enter would press the
-   * focused Start/Stop button again while keys are being captured.
-   */
   useEffect(() => {
     if (!running) return;
 
@@ -321,10 +306,6 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
     };
 
     const onKeyUp = (event: KeyboardEvent) => {
-      /*
-       * Browsers on Windows often send only keyup for PrintScreen.
-       * Count it as a press so the key is marked as tested.
-       */
       if (event.code === "PrintScreen" && !heldRef.current.has(event.code)) {
         setSelectedKey(event.code);
         recordPress(event.code, event.timeStamp, Date.now());
@@ -402,11 +383,6 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
     );
   }, []);
 
-  /*
-   * DOCU: Turns double-tap calibration on or off. While on, chatter flags are
-   * paused and each gap between taps of the same key is stored as a sample.
-   * On exit, the fastest sample feeds the auto threshold (fastest x 0.5).
-   */
   const toggleDoubleTap = useCallback(() => {
     if (doubleTapRef.current) {
       doubleTapRef.current = false;
@@ -445,10 +421,6 @@ export function useKeyTester(layout: KeyboardLayout = ANSI_75) {
     );
   }, []);
 
-  /*
-   * DOCU: Ends double-tap calibration once enough samples are collected.
-   * Runs the same save logic as flipping the switch off.
-   */
   useEffect(() => {
     if (doubleTapMode && doubleTapStats.count >= DOUBLE_TAP_TARGET) {
       toggleDoubleTap();

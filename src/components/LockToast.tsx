@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Toast from "@/components/Toast";
 import type { KeyboardLockStatus } from "@/hooks/useKeyTester";
 
 interface LockToastProps {
@@ -22,11 +23,9 @@ const MESSAGES: Partial<
 };
 
 /*
- * DOCU: Dismissible warning for browsers that cannot lock the keyboard.
- * Shows for "unsupported" only while a test runs, and for "denied" right away.
- * Stays until the X is clicked, then stays hidden for that status.
- * @param {KeyboardLockStatus} status - Keyboard lock status from the tester
- * @param {boolean} running - True while the test is running
+ * DOCU: Dismissible keyboard lock warning. "unsupported" shows only while testing.
+ * @param {KeyboardLockStatus} status - Lock status from the tester
+ * @param {boolean} running - True while the test runs
  */
 export default function LockToast({ status, running }: LockToastProps) {
   const [dismissed, setDismissed] = useState<KeyboardLockStatus | null>(null);
@@ -39,36 +38,10 @@ export default function LockToast({ status, running }: LockToastProps) {
   if (!visible || !message) return null;
 
   return (
-    <div
-      role="status"
-      className="fixed right-4 z-50 w-[340px] max-w-[calc(100vw-2rem)] rounded-[14px] border border-zinc-800 bg-zinc-900 p-3.5 pr-10 text-white shadow-[0_1px_2px_rgba(0,0,0,0.2),0_12px_32px_rgba(0,0,0,0.25)]"
-      style={{ bottom: "calc(var(--safe-area-inset-bottom, 0px) + 1rem)" }}
-    >
-      <div className="text-[13px] font-semibold">{message.title}</div>
-      <p className="mt-1 text-[12px] leading-relaxed text-zinc-400">
-        {message.body}
-      </p>
-      <button
-        type="button"
-        onClick={() => setDismissed(status)}
-        aria-label="Dismiss warning"
-        className="absolute right-2.5 top-2.5 grid h-6 w-6 place-items-center rounded-full text-zinc-400 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-      >
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 12 12"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M3 3L9 9M9 3L3 9"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      </button>
-    </div>
+    <Toast
+      title={message.title}
+      body={message.body}
+      onDismiss={() => setDismissed(status)}
+    />
   );
 }

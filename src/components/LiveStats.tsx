@@ -18,15 +18,16 @@ export default function LiveStats({
   held,
 }: LiveStatsProps) {
   const heldLabel = held.length
-    ? held.slice(0, 4).join(", ") + (held.length > 4 ? ` +${held.length - 4}` : "")
+    ? held.slice(0, 4).join(", ") +
+      (held.length > 4 ? ` +${held.length - 4}` : "")
     : "—";
 
   return (
-    <div className="rounded-[16px] border border-zinc-200 bg-white shadow-sm p-4">
-      <h3 className="text-[12px] font-semibold tracking-wide uppercase text-zinc-500 mb-3">
+    <section className="rounded-[16px] border border-zinc-200 bg-white shadow-sm p-4">
+      <h2 className="text-[12px] font-semibold tracking-wide uppercase text-zinc-500 mb-3">
         Live Stats
-      </h3>
-      <div className="grid grid-cols-2 gap-3">
+      </h2>
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <div className="rounded-xl bg-zinc-900 text-white p-3">
           <div className="text-[10px] uppercase tracking-wide opacity-60">
             Keys Held At Once
@@ -57,17 +58,23 @@ export default function LiveStats({
             {lastKey || "—"}
           </div>
           <div className="text-[11px] text-zinc-500 mt-1">
-            {selectedCount !== null ? `${selectedCount} presses` : "No press yet"}
+            {selectedCount !== null
+              ? `${selectedCount} presses`
+              : "No press yet"}
           </div>
         </div>
         <div className="rounded-xl border border-zinc-200 p-3">
           <div className="text-[10px] uppercase tracking-wide text-zinc-500">
             Held Now
           </div>
-          <div className="mono text-[13px] font-medium mt-1">{heldLabel}</div>
-          <div className="text-[11px] text-zinc-500 mt-1">{held.length} keys</div>
+          <div className="mono text-[13px] font-medium mt-1 break-words">
+            {heldLabel}
+          </div>
+          <div className="text-[11px] text-zinc-500 mt-1">
+            {held.length} keys
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

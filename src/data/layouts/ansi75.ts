@@ -103,8 +103,7 @@ export const ANSI_75: KeyboardLayout = [
 ];
 
 /*
- * DOCU: Collects the unique physical key codes of a layout.
- * Used for the untested counter and progress bar.
+ * DOCU: Unique key codes of a layout, for the untested count.
  * @param {KeyboardLayout} layout - Rows of key definitions
  * @returns {string[]} - Unique event.code values
  */

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import FooterLinks from "@/components/FooterLinks";
 
 import ChatterReport from "@/components/ChatterReport";
 import Controls from "@/components/Controls";
@@ -9,6 +10,7 @@ import KeyboardBoard from "@/components/KeyboardBoard";
 import KeystrokeHistory from "@/components/KeystrokeHistory";
 import LiveStats from "@/components/LiveStats";
 import LockToast from "@/components/LockToast";
+import TouchToast from "@/components/TouchToast";
 import {
   DEFAULT_LAYOUT_ID,
   getLayoutOption,
@@ -22,8 +24,7 @@ export default function KeyboardTester() {
   const tester = useKeyTester(layoutOption.layout);
 
   /*
-   * DOCU: Switches the keyboard size and clears the test. Keys from the old
-   * layout would otherwise count as tested on the new one.
+   * DOCU: Switches the layout and resets the test.
    * @param {string} id - Layout id from the picker
    */
   const changeLayout = (id: string) => {
@@ -31,10 +32,6 @@ export default function KeyboardTester() {
     tester.resetTest();
   };
 
-  /*
-   * DOCU: Stops the test and leaves fullscreen. Used by the red dot, since
-   * keys are captured during a test and cannot be used to get out.
-   */
   const exitTest = async () => {
     if (tester.running) tester.toggleTest();
     if (tester.isFullscreen) await tester.toggleFullscreen();
@@ -42,26 +39,22 @@ export default function KeyboardTester() {
   const [advancedView, setAdvancedView] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#fafaf9] text-zinc-900 antialiased selection:bg-zinc-900 selection:text-white">
-      <div
-        style={{
-          paddingTop: "var(--safe-area-inset-top, 0px)",
-          boxSizing: "border-box",
-        }}
-        className="min-h-screen"
-      >
+    <div className="min-h-dvh bg-[#fafaf9] text-zinc-900 antialiased selection:bg-zinc-900 selection:text-white">
+      <div className="box-border min-h-dvh pt-[var(--safe-area-inset-top,0px)]">
         <Header />
-        <LockToast status={tester.lockStatus} running={tester.running} />
+        <div className="fixed right-4 bottom-[calc(var(--safe-area-inset-bottom,0px)+1rem)] z-50 flex flex-col items-end gap-3">
+          <TouchToast />
+          <LockToast status={tester.lockStatus} running={tester.running} />
+        </div>
 
         <main
           className={`mx-auto px-3 md:px-8 py-5 md:py-7 grid grid-cols-1 gap-5 items-start ${
             advancedView
-              ? "max-w-[1680px] lg:grid-cols-[minmax(0,1.7fr)_minmax(320px,0.85fr)]"
+              ? "max-w-[1680px] xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,0.85fr)]"
               : "max-w-[1060px]"
           }`}
         >
           <div className="flex flex-col gap-4 min-w-0">
-
             <div aria-live="polite" aria-atomic="true" className="sr-only">
               {tester.announcement}
             </div>
@@ -152,13 +145,15 @@ export default function KeyboardTester() {
               activeThreshold={tester.activeThreshold}
               onClear={tester.clearLog}
             />
-
-            <footer className="px-1 py-2 text-[11px] text-zinc-400 leading-relaxed">
-              Debounce v0.1 • Built for mechanical keeb builders • No data
-              leaves your device.
-            </footer>
           </div>
         </main>
+
+        <footer className="px-4 pb-10 pt-2 text-center text-[11px] leading-relaxed text-zinc-400">
+          <p>
+            Debounce v0.1 • Built for mechanical keeb builders
+          </p>
+          <FooterLinks className="mt-1.5" />
+        </footer>
       </div>
     </div>
   );

@@ -61,10 +61,6 @@ export default function Controls({
   onManualMode,
   onManualThreshold,
 }: ControlsProps) {
-  /*
-   * Short status shown beside the untested count. Flagged keys win over
-   * the all-clear message.
-   */
   const flagged = chatterKeys.map((entry) =>
     entry.code.replace(/^(Key|Digit)/, "")
   );
@@ -98,7 +94,10 @@ export default function Controls({
   );
 
   return (
-    <div className="rounded-[16px] border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.03)] p-4 md:p-5">
+    <section
+      aria-label="Test controls"
+      className="rounded-[16px] border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.03)] p-4 md:p-5"
+    >
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={onToggle}
@@ -207,7 +206,7 @@ export default function Controls({
         {!advancedView && progressBlock}
       </div>
       {advancedView && (
-        <div className="mt-3 flex items-center justify-between gap-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             {status && (
               <span
@@ -222,7 +221,7 @@ export default function Controls({
       )}
       {advancedView && advancedOpen && (
         <div className="mt-3 pt-3 border-t border-zinc-200 space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] font-medium tracking-wide uppercase text-zinc-500">
               Override auto detection
             </span>
@@ -246,17 +245,21 @@ export default function Controls({
               </span>
             </label>
           </div>
-          <div className="flex items-center gap-3 rounded-xl bg-zinc-50 border border-zinc-200 p-3">
-            <span className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-zinc-50 border border-zinc-200 p-3">
+            <label
+              htmlFor="manual-threshold"
+              className="text-[11px] font-medium uppercase tracking-wide text-zinc-500"
+            >
               Threshold
-            </span>
+            </label>
             <input
+              id="manual-threshold"
               type="range"
               min={MANUAL_MIN}
               max={MANUAL_MAX}
-              value={manualThreshold}
+              value={manualMode ? manualThreshold : autoThreshold}
+              disabled={!manualMode}
               onChange={(event) => onManualThreshold(Number(event.target.value))}
-              aria-label="Manual chatter threshold in milliseconds"
               className="w-[112px] flex-1"
             />
             <span
@@ -266,7 +269,7 @@ export default function Controls({
                   : "bg-white text-zinc-600 border-zinc-200"
               }`}
             >
-              {manualThreshold} ms
+              {manualMode ? manualThreshold : autoThreshold} ms
             </span>
           </div>
           <div className="text-[10.5px] text-zinc-500 leading-relaxed">
@@ -300,6 +303,6 @@ export default function Controls({
         </div>
       )}
 
-    </div>
+    </section>
   );
 }

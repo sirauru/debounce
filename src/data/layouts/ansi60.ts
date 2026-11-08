@@ -15,9 +15,6 @@ import {
   TOP_LETTERS,
 } from "@/data/layouts/shared";
 
-/*
- * Esc takes the ` position, as on most 60% boards.
- */
 export const ANSI_60: KeyboardLayout = [
   [ESC, ...NUMBER_KEYS, BACKSPACE],
   [TAB, ...TOP_LETTERS, BACKSLASH_ANSI],

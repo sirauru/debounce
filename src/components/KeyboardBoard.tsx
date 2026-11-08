@@ -4,7 +4,7 @@ import BoardDots from "@/components/BoardDots";
 import Keycap, { KEY_GAP } from "@/components/Keycap";
 
 interface KeyboardBoardProps {
-  boardRef: RefObject<HTMLDivElement | null>;
+  boardRef: RefObject<HTMLElement | null>;
   layout: KeyboardLayout;
   units: number;
   isFullscreen: boolean;
@@ -34,19 +34,15 @@ export default function KeyboardBoard({
   getKeyState,
   onSelect,
 }: KeyboardBoardProps) {
-  /*
-   * Key size comes from the board width. In fullscreen the screen height
-   * limits it too, so every row fits without scrolling. 220px covers the
-   * board header, legend and padding.
-   */
   const byWidth = `calc((100cqw - ${(units - 1) * KEY_GAP}px) / ${units})`;
-  const byHeight = `calc((100vh - ${220 + (layout.length - 1) * KEY_GAP}px) / ${layout.length})`;
+  const byHeight = `calc((100dvh - ${220 + (layout.length - 1) * KEY_GAP}px) / ${layout.length})`;
   const keySize = isFullscreen
     ? `clamp(26px, min(${byWidth}, ${byHeight}), 120px)`
     : `clamp(26px, ${byWidth}, 72px)`;
   return (
-    <div
+    <section
       ref={boardRef}
+      aria-label="Keyboard test board"
       className={`flex flex-col overflow-hidden border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04),0_16px_40px_rgba(0,0,0,0.06)] ${
         isFullscreen ? "h-full rounded-none border-0" : "rounded-[20px]"
       }`}
@@ -67,8 +63,10 @@ export default function KeyboardBoard({
         <div className="flex items-center gap-2 mono text-[10px] text-zinc-400">
           {isFullscreen && (
             <>
-              <span>Red dot: exit • Yellow: stop test</span>
-              <span className="h-3 w-px bg-zinc-200" />
+              <span className="hidden sm:inline">
+                Red dot: exit • Yellow: stop test
+              </span>
+              <span className="hidden h-3 w-px bg-zinc-200 sm:block" />
             </>
           )}
           <span>Held: {heldCount}</span>
@@ -106,27 +104,30 @@ export default function KeyboardBoard({
         </div>
       </div>
 
-      <div className="px-5 py-3 bg-zinc-50 border-t border-zinc-200 flex flex-wrap gap-4 text-[11px]">
-        <span className="flex items-center gap-2">
+      <ul
+        aria-label="Key colors"
+        className="px-5 py-3 bg-zinc-50 border-t border-zinc-200 flex flex-wrap gap-4 text-[11px]"
+      >
+        <li className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-[4px] bg-zinc-100 border border-zinc-200" />{" "}
           Not tested
-        </span>
-        <span className="flex items-center gap-2">
+        </li>
+        <li className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-[4px] bg-white border border-zinc-900/15 flex items-center justify-center text-[8px]">
             ✓
           </span>{" "}
           Works
-        </span>
-        <span className="flex items-center gap-2">
+        </li>
+        <li className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-[4px] bg-zinc-900" /> Pressing
-        </span>
-        <span className="flex items-center gap-2">
+        </li>
+        <li className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-[4px] bg-amber-50 border border-amber-300 flex items-center justify-center text-[8px] text-amber-700">
             !
           </span>{" "}
           Check this key
-        </span>
-      </div>
-    </div>
+        </li>
+      </ul>
+    </section>
   );
 }

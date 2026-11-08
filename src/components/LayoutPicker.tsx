@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, useEffect } from "react";
+import { Fragment, useId, useRef, useState, useEffect } from "react";
 import type { KeyboardEvent } from "react";
 import type { LayoutOption, LayoutStandard } from "@/data/layouts";
 
@@ -12,14 +12,14 @@ interface LayoutPickerProps {
 }
 
 const STANDARDS: LayoutStandard[] = ["ANSI", "ISO"];
+const POPUP_WIDTH = 200;
+const EDGE_MARGIN = 16;
 
 /*
- * DOCU: Custom dropdown for the keyboard layout, grouped by ANSI and ISO.
- * Locked while a test runs so Space or Enter cannot change it mid-test.
- * Supports mouse and keyboard: Arrow keys, Home, End, Enter, Space, Escape.
+ * DOCU: Layout dropdown grouped by ANSI and ISO. Locked while testing.
  * @param {LayoutOption[]} options - All layouts
  * @param {string} selectedId - Active layout id
- * @param {boolean} disabled - True while the test is running
+ * @param {boolean} disabled - True while the test runs
  * @param {function} onChange - Called with the new layout id
  */
 export default function LayoutPicker({
@@ -30,15 +30,16 @@ export default function LayoutPicker({
 }: LayoutPickerProps) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [alignRight, setAlignRight] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const listId = useId();
 
   const ordered = STANDARDS.flatMap((standard) =>
-    options.filter((item) => item.standard === standard)
+    options.filter((item) => item.standard === standard),
   );
   const selectedIndex = Math.max(
     0,
-    ordered.findIndex((item) => item.id === selectedId)
+    ordered.findIndex((item) => item.id === selectedId),
   );
   const selected = ordered[selectedIndex];
   const isOpen = open && !disabled;
@@ -55,6 +56,10 @@ export default function LayoutPicker({
   }, [isOpen]);
 
   const openList = () => {
+    const rect = rootRef.current?.getBoundingClientRect();
+    setAlignRight(
+      rect ? rect.left + POPUP_WIDTH > window.innerWidth - EDGE_MARGIN : false,
+    );
     setActiveIndex(selectedIndex);
     setOpen(true);
   };
@@ -122,7 +127,9 @@ export default function LayoutPicker({
           isOpen ? `${listId}-${ordered[activeIndex].id}` : undefined
         }
         disabled={disabled}
-        title={disabled ? "Stop the test to change the keyboard size." : undefined}
+        title={
+          disabled ? "Stop the test to change the keyboard size." : undefined
+        }
         onClick={() => (isOpen ? setOpen(false) : openList())}
         onKeyDown={onKeyDown}
         onKeyUp={(event) => {
@@ -162,67 +169,70 @@ export default function LayoutPicker({
           id={listId}
           role="listbox"
           aria-label="Keyboard size"
-          className="absolute left-0 top-full z-40 mt-2 w-[200px] max-w-[calc(100vw-2rem)] rounded-[14px] border border-zinc-200 bg-white p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_rgba(0,0,0,0.1)]"
+          className={`absolute top-full z-40 mt-2 w-[200px] max-w-[calc(100vw-2rem)] rounded-[14px] border border-zinc-200 bg-white p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_rgba(0,0,0,0.1)] ${
+            alignRight ? "right-0" : "left-0"
+          }`}
         >
-          {STANDARDS.map((standard, groupIndex) => (
-            <li key={standard} role="presentation">
-              <div
-                className={`mono px-2.5 pb-1 text-[10px] tracking-widest text-zinc-400 ${
-                  groupIndex === 0 ? "pt-1.5" : "mt-1 border-t border-zinc-100 pt-2.5"
-                }`}
-              >
-                {standard}
-              </div>
-              <ul role="presentation">
-                {ordered
-                  .filter((item) => item.standard === standard)
-                  .map((item) => {
-                    const index = ordered.indexOf(item);
-                    const isSelected = item.id === selectedId;
-                    const isActive = index === activeIndex;
+          {ordered.map((item, index) => {
+            const isSelected = item.id === selectedId;
+            const isActive = index === activeIndex;
+            const startsGroup =
+              index === 0 || ordered[index - 1].standard !== item.standard;
 
-                    return (
-                      <li
-                        key={item.id}
-                        id={`${listId}-${item.id}`}
-                        role="option"
-                        aria-selected={isSelected}
-                        onMouseEnter={() => setActiveIndex(index)}
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={() => choose(item.id)}
-                        className={`flex cursor-pointer items-center justify-between rounded-[10px] px-2.5 py-2 text-[12.5px] ${
-                          isActive ? "bg-zinc-100" : ""
-                        } ${
-                          isSelected
-                            ? "font-semibold text-zinc-900"
-                            : "font-medium text-zinc-600"
-                        }`}
-                      >
-                        <span>{item.label}</span>
-                        {isSelected && (
-                          <svg
-                            width="12"
-                            height="12"
-                            viewBox="0 0 12 12"
-                            fill="none"
-                            aria-hidden="true"
-                            className="text-emerald-600"
-                          >
-                            <path
-                              d="M2.5 6.5L5 9L9.5 3.5"
-                              stroke="currentColor"
-                              strokeWidth="1.75"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        )}
-                      </li>
-                    );
-                  })}
-              </ul>
-            </li>
-          ))}
+            return (
+              <Fragment key={item.id}>
+                {startsGroup && (
+                  <li
+                    role="presentation"
+                    aria-hidden="true"
+                    className={`mono px-2.5 pb-1 text-[10px] tracking-widest text-zinc-400 ${
+                      index === 0
+                        ? "pt-1.5"
+                        : "mt-1 border-t border-zinc-100 pt-2.5"
+                    }`}
+                  >
+                    {item.standard}
+                  </li>
+                )}
+                <li
+                  id={`${listId}-${item.id}`}
+                  role="option"
+                  aria-selected={isSelected}
+                  aria-label={`${item.label} ${item.standard}`}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => choose(item.id)}
+                  className={`flex cursor-pointer items-center justify-between rounded-[10px] px-2.5 py-2 text-[12.5px] ${
+                    isActive ? "bg-zinc-100" : ""
+                  } ${
+                    isSelected
+                      ? "font-semibold text-zinc-900"
+                      : "font-medium text-zinc-600"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isSelected && (
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 12 12"
+                      fill="none"
+                      aria-hidden="true"
+                      className="text-emerald-600"
+                    >
+                      <path
+                        d="M2.5 6.5L5 9L9.5 3.5"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                </li>
+              </Fragment>
+            );
+          })}
         </ul>
       )}
     </div>

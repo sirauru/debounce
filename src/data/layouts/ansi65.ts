@@ -14,10 +14,6 @@ import {
   key,
 } from "@/data/layouts/shared";
 
-/*
- * 60% block plus one column of Del, PgUp, PgDn, End and the arrow keys.
- * Esc takes the ` position.
- */
 export const ANSI_65: KeyboardLayout = [
   [ESC, ...NUMBER_KEYS, BACKSPACE, key("Delete", "Del", 1, "nav")],
   [TAB, ...TOP_LETTERS, BACKSLASH_ANSI, key("PageUp", "PgUp", 1, "nav")],

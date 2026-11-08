@@ -10,7 +10,6 @@ interface BoardDotsProps {
 
 interface DotProps {
   label: string;
-  /* Full class names, so Tailwind can find them. */
   activeClass: string;
   hoverClass: string;
   colored: boolean;
@@ -19,12 +18,11 @@ interface DotProps {
 }
 
 /*
- * DOCU: One round control with an instant tooltip. The tooltip has no
- * transition and no delay. It opens on hover and on keyboard focus.
+ * DOCU: Round control with an instant tooltip (hover and focus).
  * @param {string} label - Tooltip and screen reader text
- * @param {string} activeClass - Background class when always colored
- * @param {string} hoverClass - Background class when the group is hovered
- * @param {boolean} colored - True in fullscreen, where the dots stay colored
+ * @param {string} activeClass - Background when colored
+ * @param {string} hoverClass - Background on group hover
+ * @param {boolean} colored - True in fullscreen
  * @param {function} onClick - Click handler
  */
 function Dot({
@@ -41,7 +39,7 @@ function Dot({
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
       aria-label={label}
-      className={`group/dot relative grid h-4 w-4 place-items-center rounded-full border border-black/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-1 ${
+      className={`group/dot relative grid h-4 w-4 before:absolute before:-inset-1.5 place-items-center rounded-full border border-black/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-1 ${
         colored ? activeClass : `bg-zinc-200 ${hoverClass}`
       }`}
     >
@@ -60,11 +58,9 @@ function Dot({
 }
 
 /*
- * DOCU: Three round controls in the board header. Red stops the test and
- * leaves fullscreen, yellow starts or stops the test, green toggles fullscreen.
- * Always colored in fullscreen. Gray in normal view, colored on hover.
- * @param {boolean} running - True while the test is running
- * @param {boolean} isFullscreen - True while the board is fullscreen
+ * DOCU: Board header dots. Red exits, yellow toggles the test, green toggles fullscreen.
+ * @param {boolean} running - True while the test runs
+ * @param {boolean} isFullscreen - True while fullscreen
  * @param {function} onToggleTest - Starts or stops the test
  * @param {function} onToggleFullscreen - Enters or exits fullscreen
  * @param {function} onExit - Stops the test and exits fullscreen
@@ -77,7 +73,7 @@ export default function BoardDots({
   onExit,
 }: BoardDotsProps) {
   return (
-    <div className="group flex gap-2">
+    <div className="group flex gap-3">
       <Dot
         label="Stop test and exit fullscreen"
         activeClass="bg-red-400"

@@ -22,7 +22,6 @@ import {
   TOP_LETTERS,
 } from "@/data/layouts/shared";
 
-/* 80%: main block, function row, and the 3x3 navigation cluster. No numpad. */
 export const ANSI_TKL: KeyboardLayout = [
   [ESC, ...F_KEYS, ...NAV_PRINT],
   [BACKQUOTE, ...NUMBER_KEYS, BACKSPACE, ...NAV_INSERT],

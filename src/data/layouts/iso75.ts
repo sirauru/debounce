@@ -24,18 +24,14 @@ import {
 } from "@/data/layouts/shared";
 
 /*
- * DOCU: Removes the spacing from a key group so a compact 75% row has no gaps.
+ * DOCU: Strips gapBefore from keys.
  * @param {KeyDef[]} keys - Keys with optional gapBefore
- * @returns {KeyDef[]} - Same keys without gapBefore
+ * @returns {KeyDef[]} - Keys without gapBefore
  */
 function flat(keys: KeyDef[]): KeyDef[] {
   return keys.map((def) => ({ ...def, gapBefore: undefined }));
 }
 
-/*
- * ISO 75%: tall Enter, # key above it, and the extra key left of Z.
- * Right Shift is 2.75 wide so the arrow cluster sits at the end of the row.
- */
 export const ISO_75: KeyboardLayout = [
   [ESC, ...flat(F_KEYS), ...flat(NAV_PRINT)],
   [BACKQUOTE, ...NUMBER_KEYS, BACKSPACE, ...flat(NAV_INSERT)],

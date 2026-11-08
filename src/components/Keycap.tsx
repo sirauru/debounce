@@ -19,10 +19,6 @@ interface KeycapProps {
 }
 
 export default function Keycap({ def, state, count, onSelect }: KeycapProps) {
-  /*
-   * Size adds the gaps a wide or tall key spans, so every row lines up.
-   * One unit step on the grid is a key plus one gap.
-   */
   const rows = def.h ?? 1;
   const gapUnits = def.gapBefore ?? 0;
   const width = `calc(var(--u) * ${def.w} + ${(def.w - 1) * KEY_GAP}px)`;
@@ -31,12 +27,11 @@ export default function Keycap({ def, state, count, onSelect }: KeycapProps) {
   const isSpace = def.type === "space";
 
   return (
-    <div
+    <button
+      type="button"
       onClick={() => onSelect(def.code)}
-      role="button"
-      tabIndex={0}
       aria-label={`${def.label} ${def.code} ${state}`}
-      className={`keycap motion-safe relative select-none border flex flex-col justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 ${
+      className={`keycap motion-safe relative select-none border flex flex-col justify-between text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 ${
         STATE_CLASSES[state]
       } ${isSpace ? "items-center justify-center" : ""}`}
       style={{
@@ -45,13 +40,11 @@ export default function Keycap({ def, state, count, onSelect }: KeycapProps) {
         height,
         padding: "calc(var(--u) * 0.13)",
         borderRadius: "clamp(6px, calc(var(--u) * 0.19), 20px)",
-        /* Spacer before the key, in grid steps. */
         marginLeft: gapUnits ? `calc(${step} * ${gapUnits})` : undefined,
-        /* Tall key hangs over the next row without growing its own row. */
         marginBottom: rows > 1 ? `calc(${step} * ${-(rows - 1)})` : undefined,
       }}
     >
-      <div className="flex items-start justify-between w-full">
+      <span className="flex items-start justify-between w-full">
         <span
           className="mono font-medium leading-none tracking-tight"
           style={{ fontSize: "clamp(8px, calc(var(--u) * 0.24), 28px)" }}
@@ -68,7 +61,7 @@ export default function Keycap({ def, state, count, onSelect }: KeycapProps) {
             !
           </span>
         )}
-      </div>
+      </span>
       {def.subLabel && (
         <span
           className="mono opacity-60 leading-none"
@@ -79,7 +72,7 @@ export default function Keycap({ def, state, count, onSelect }: KeycapProps) {
       )}
       <span
         className="mono opacity-40 leading-none truncate"
-style={{ fontSize: "clamp(6.5px, calc(var(--u) * 0.17), 20px)" }}
+        style={{ fontSize: "clamp(6.5px, calc(var(--u) * 0.17), 20px)" }}
       >
         {def.code}
       </span>
@@ -88,6 +81,6 @@ style={{ fontSize: "clamp(6.5px, calc(var(--u) * 0.17), 20px)" }}
           {count}
         </span>
       )}
-    </div>
+    </button>
   );
 }

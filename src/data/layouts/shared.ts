@@ -1,9 +1,9 @@
 import type { KeyboardLayout, KeyDef, KeyType } from "@/types/keyboard";
 
 /*
- * DOCU: Builds one key definition with fewer lines than a hand-written object.
+ * DOCU: Builds one key definition.
  * @param {string} code - Physical key code (event.code)
- * @param {string} label - Text shown on the keycap
+ * @param {string} label - Text on the keycap
  * @param {number} w - Width in key units
  * @param {KeyType} type - Key group
  * @param {Partial<KeyDef>} extra - Optional subLabel, gapBefore, h
@@ -20,10 +20,9 @@ export function key(
 }
 
 /*
- * DOCU: Width of the widest row in key units, spacers included.
- * The board uses it to size the keys so the layout fits without scrolling.
+ * DOCU: Widest row of a layout in key units, spacers included.
  * @param {KeyboardLayout} layout - Rows of key definitions
- * @returns {number} - Widest row in key units
+ * @returns {number} - Width in key units
  */
 export function getLayoutUnits(layout: KeyboardLayout): number {
   return Math.max(
@@ -33,7 +32,6 @@ export function getLayoutUnits(layout: KeyboardLayout): number {
   );
 }
 
-/* Single keys shared by the ANSI layouts */
 export const ESC = key("Escape", "Esc", 1, "esc");
 export const BACKQUOTE = key("Backquote", "`", 1, "alpha", { subLabel: "~" });
 export const BACKSPACE = key("Backspace", "Backspace", 2, "mod");
@@ -46,7 +44,6 @@ export const ENTER_ANSI = key("Enter", "Enter", 2.25, "enter");
 export const SHIFT_LEFT_ANSI = key("ShiftLeft", "Shift", 2.25, "mod");
 export const SHIFT_RIGHT_ANSI = key("ShiftRight", "Shift", 2.75, "mod");
 
-/* Single keys used only by the ISO layouts */
 export const ENTER_ISO = key("Enter", "Enter", 1.25, "enter", {
   h: 2,
   gapBefore: 0.25,
@@ -57,7 +54,6 @@ export const INTL_BACKSLASH = key("IntlBackslash", "\\", 1, "alpha", {
   subLabel: "|",
 });
 
-/* Letter and number blocks */
 export const NUMBER_KEYS: KeyDef[] = [
   key("Digit1", "1", 1, "alpha", { subLabel: "!" }),
   key("Digit2", "2", 1, "alpha", { subLabel: "@" }),
@@ -115,7 +111,6 @@ export const BOTTOM_LETTERS: KeyDef[] = [
   key("Slash", "/", 1, "alpha", { subLabel: "?" }),
 ];
 
-/* Function row with the usual gaps: Esc | F1-F4 | F5-F8 | F9-F12 */
 export const F_KEYS: KeyDef[] = [
   key("F1", "F1", 1, "f", { gapBefore: 1 }),
   key("F2", "F2", 1, "f"),
@@ -131,7 +126,6 @@ export const F_KEYS: KeyDef[] = [
   key("F12", "F12", 1, "f"),
 ];
 
-/* Navigation cluster pieces for TKL and full-size */
 export const NAV_PRINT: KeyDef[] = [
   key("PrintScreen", "PrtSc", 1, "nav", { gapBefore: 0.25 }),
   key("ScrollLock", "ScrLk", 1, "nav"),
@@ -158,7 +152,6 @@ export const ARROWS_TKL: KeyDef[] = [
   key("ArrowRight", "→", 1, "arrow"),
 ];
 
-/* Bottom row, 60% block */
 export const BOTTOM_MODS: KeyDef[] = [
   key("ControlLeft", "Ctrl", 1.25, "mod"),
   key("MetaLeft", "⌘", 1.25, "mod", { subLabel: "Win" }),

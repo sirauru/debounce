@@ -15,9 +15,7 @@ export interface KeyDef {
   subLabel?: string;
   w: number;
   type: KeyType;
-  /* Empty space before the key, in key units. */
   gapBefore?: number;
-  /* Height in key units. 2 makes a tall key that hangs over the next row. */
   h?: number;
 }
 

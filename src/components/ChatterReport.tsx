@@ -27,11 +27,11 @@ export default function ChatterReport({
   chatterKeys,
 }: ChatterReportProps) {
   return (
-    <div className="rounded-[16px] border border-zinc-200 bg-white shadow-sm p-4">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-[12px] font-semibold tracking-wide uppercase text-zinc-500">
+    <section className="rounded-[16px] border border-zinc-200 bg-white shadow-sm p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 className="text-[12px] font-semibold tracking-wide uppercase text-zinc-500">
           Double-typing Report
-        </h3>
+        </h2>
         <div className="flex items-center gap-2">
           {doubleTapMode ? (
             <>
@@ -57,7 +57,7 @@ export default function ChatterReport({
       </div>
 
       <div className="rounded-[12px] border border-zinc-200 bg-[#fcfcfb] p-3 mb-3">
-        <div className="flex items-center gap-2 mb-2">
+        <div className="flex flex-wrap items-center gap-2 mb-2">
           {isCalibrating && !manualMode && (
             <span className="mono text-[10px] text-zinc-500 border border-zinc-200 bg-white rounded-full px-2 py-0.5">
               {calibrationTaps}/{CALIBRATION_TAPS} taps to calibrate
@@ -87,8 +87,9 @@ export default function ChatterReport({
             </span>
           ) : (
             <span>
-              Your fastest tap: <span className="font-semibold">{fastestTap}ms</span>{" "}
-              · Chatter threshold:{" "}
+              Your fastest tap:{" "}
+              <span className="font-semibold">{fastestTap}ms</span> · Chatter
+              threshold:{" "}
               <span className="font-semibold">{autoThreshold}ms auto</span>{" "}
               <span className="text-zinc-400">
                 ({fastestTap} × 0.5 → {autoThreshold})
@@ -106,7 +107,8 @@ export default function ChatterReport({
 
         <div className="mt-2 flex items-center justify-between">
           <div className="text-[11px] text-zinc-500">
-            Tip: Enable double-tap mode to measure precisely, or tap same key 3× to help auto-calibrate
+            Tip: Enable double-tap mode to measure precisely, or tap same key 3×
+            to help auto-calibrate
           </div>
         </div>
       </div>
@@ -138,9 +140,9 @@ export default function ChatterReport({
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-2 max-h-[220px] overflow-auto pr-1">
+        <ul className="flex flex-col gap-2 max-h-[220px] overflow-auto pr-1">
           {chatterKeys.map((entry) => (
-            <div
+            <li
               key={entry.code}
               className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2.5"
             >
@@ -161,10 +163,10 @@ export default function ChatterReport({
                   shortest
                 </div>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </section>
   );
 }

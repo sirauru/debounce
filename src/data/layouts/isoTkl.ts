@@ -23,7 +23,6 @@ import {
   TOP_LETTERS,
 } from "@/data/layouts/shared";
 
-/* ISO 80%: ANSI TKL with the ISO Enter, # key and extra key left of Z. */
 export const ISO_TKL: KeyboardLayout = [
   [ESC, ...F_KEYS, ...NAV_PRINT],
   [BACKQUOTE, ...NUMBER_KEYS, BACKSPACE, ...NAV_INSERT],

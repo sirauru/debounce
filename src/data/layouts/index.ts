@@ -20,11 +20,11 @@ export interface LayoutOption {
 }
 
 /*
- * DOCU: Builds one picker entry and measures the layout width once.
- * @param {string} id - Unique id, also used as the picker value
- * @param {string} label - Size name shown on the picker button
+ * DOCU: Builds a picker entry and measures the layout width.
+ * @param {string} id - Unique id, used as the picker value
+ * @param {string} label - Size name
  * @param {LayoutStandard} standard - ANSI or ISO
- * @param {string} hint - One line shown under the picker
+ * @param {string} hint - Short description of the layout
  * @param {KeyboardLayout} layout - Rows of key definitions
  * @returns {LayoutOption} - Picker entry
  */
@@ -69,7 +69,7 @@ export const LAYOUT_OPTIONS: LayoutOption[] = [
 export const DEFAULT_LAYOUT_ID = "ansi75";
 
 /*
- * DOCU: Finds a layout entry by id. Falls back to the default layout.
+ * DOCU: Finds a layout by id, falls back to the default.
  * @param {string} id - Layout id from the picker
  * @returns {LayoutOption} - Matching entry
  */

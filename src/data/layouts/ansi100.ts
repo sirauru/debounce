@@ -23,13 +23,6 @@ import {
   key,
 } from "@/data/layouts/shared";
 
-/*
- * Full size: TKL plus the numpad. Numpad keys have their own codes
- * (Numpad7, NumpadAdd, NumpadEnter) apart from the number row.
- * NumpadAdd and NumpadEnter are tall keys. They are listed in the upper row
- * and hang over the next row.
- * gapBefore values keep the numpad aligned where a row has no nav keys.
- */
 export const ANSI_100: KeyboardLayout = [
   [ESC, ...F_KEYS, ...NAV_PRINT],
   [
