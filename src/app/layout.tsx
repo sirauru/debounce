@@ -14,10 +14,28 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const SITE_URL = "https://debounce-jcs.vercel.app";
+const SITE_TITLE = "Debounce — Keyboard Tester";
+const SITE_DESCRIPTION =
+  "Check every key on a keyboard in real time. Detect dead switches, chatter, and rollover limits. No install, no account, runs in the browser.";
+
 export const metadata: Metadata = {
-  title: "Debounce — Keyboard Tester",
-  description:
-    "Check every key on a keyboard in real time. Detect dead switches, chatter, and rollover limits. No install, no account, runs in the browser.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Debounce",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({
