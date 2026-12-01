@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-const SITE_URL = "https://debounce-jcs.vercel.app";
+const SITE_URL = "https://debounce-site.vercel.app";
 const SITE_TITLE = "Debounce — Keyboard Tester";
 const SITE_DESCRIPTION =
   "Check every key on a keyboard in real time. Detect dead switches, chatter, and rollover limits. No install, no account, runs in the browser.";
